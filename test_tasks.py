@@ -117,3 +117,40 @@ def test_pagination(client, auth_headers):
     assert data["total"] == 15
     assert len(data["tasks"]) == 10
     assert data["total_pages"] == 2
+
+
+def test_create_task_rejects_blank_title(client, auth_headers):
+    response = client.post(
+        "/tasks/",
+        json={"title": "   "},
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
+
+
+def test_update_task_rejects_empty_payload(client, auth_headers):
+    created = client.post(
+        "/tasks/",
+        json={"title": "Keep this title"},
+        headers=auth_headers,
+    )
+    task_id = created.json()["id"]
+
+    response = client.put(f"/tasks/{task_id}", json={}, headers=auth_headers)
+    assert response.status_code == 422
+
+
+def test_update_task_rejects_blank_title(client, auth_headers):
+    created = client.post(
+        "/tasks/",
+        json={"title": "Keep this title"},
+        headers=auth_headers,
+    )
+    task_id = created.json()["id"]
+
+    response = client.put(
+        f"/tasks/{task_id}",
+        json={"title": "   "},
+        headers=auth_headers,
+    )
+    assert response.status_code == 422
