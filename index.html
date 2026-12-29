@@ -620,6 +620,7 @@
           <div class="task-meta">#${task.id} · ${formatDate(task.created_at)}</div>
         </div>
         <div class="task-actions">
+          <button class="btn btn-ghost" onclick="editTask(${task.id})">edit</button>
           ${!task.completed ? `<button class="btn btn-complete" onclick="toggleComplete(${task.id}, false)">✓ done</button>` : ''}
           <button class="btn btn-danger" onclick="deleteTask(${task.id})">✕</button>
         </div>
@@ -671,6 +672,30 @@
       loadTasks();
     } else {
       toast(res.data.detail || 'Failed to create task', 'error');
+    }
+  }
+
+  async function editTask(id) {
+    const current = await api(`/tasks/${id}`, 'GET');
+    if (!current.ok) return toast(current.data?.detail || 'Failed to load task', 'error');
+
+    const title = prompt('Edit task title:', current.data.title);
+    if (title === null) return;
+    const cleanTitle = title.trim();
+    if (!cleanTitle) return toast('Task title is required', 'error');
+
+    const description = prompt('Edit task description:', current.data.description || '');
+    if (description === null) return;
+
+    const res = await api(`/tasks/${id}`, 'PUT', {
+      title: cleanTitle,
+      description: description.trim() || null,
+    });
+    if (res.ok) {
+      toast('Task updated!', 'success');
+      loadTasks();
+    } else {
+      toast(res.data?.detail || 'Failed to update task', 'error');
     }
   }
 

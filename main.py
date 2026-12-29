@@ -35,11 +35,13 @@ def health_check():
     return {"status": "ok", "message": "Task Manager API is running"}
 
 
-# Serve frontend static files if the folder exists
-frontend_path = os.path.join(os.path.dirname(__file__), "..", "..", "frontend")
-if os.path.exists(frontend_path):
-    app.mount("/static", StaticFiles(directory=frontend_path), name="static")
+# Serve the frontend from the repository root.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+FRONTEND_FILE = os.path.join(BASE_DIR, "index.html")
 
-    @app.get("/", include_in_schema=False)
-    def serve_frontend():
-        return FileResponse(os.path.join(frontend_path, "index.html"))
+
+@app.get("/", include_in_schema=False)
+def serve_frontend():
+    if not os.path.isfile(FRONTEND_FILE):
+        return {"message": "Task Manager API is running"}
+    return FileResponse(FRONTEND_FILE)
